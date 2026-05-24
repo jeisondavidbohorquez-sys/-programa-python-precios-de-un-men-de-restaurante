@@ -1,0 +1,85 @@
+#Jeison David Bohórquez Montaña
+#Grupo:  213022_451
+#Programa: Ingeniería electrónica
+#Código Fuente: Autoría propia
+# Sistema de Promoción Restaurante
+menu = [
+    ["Hamburguesa", "Comida Rapida", 25000],
+    ["Pizza", "Comida Rapida", 32000],
+    ["Ensalada Cesar", "Saludable", 18000],
+    ["Sushi", "Comida Japonesa", 45000],
+    ["Pasta Alfredo", "Italiana", 28000],
+    ["Taco Mexicano", "Mexicana", 15000]
+]
+CATEGORIA_DESCUENTO = "Comida Rapida"
+UMBRAL_DESCUENTO = 100000
+PORCENTAJE_DESCUENTO = 0.15
+def mostrar_menu(menu):
+    print("===== MENU DEL RESTAURANTE =====")
+    for nombre, categoria, precio in menu:
+        print(f"  {nombre:<20} | {categoria:<18} | ${precio:>10,.0f}")
+    print()
+def buscar_producto(menu, nombre_producto):
+    nombre_producto = nombre_producto.strip().lower()
+    for producto in menu:
+        if producto[0].strip().lower() == nombre_producto:
+            return producto
+    return None
+def solicitar_pedido(menu):
+    pedidos = []
+    while True:
+        nombre = input("Producto (ENTER para terminar): ").strip()
+        if nombre == "":
+            break
+        producto = buscar_producto(menu, nombre)
+        if producto is None:
+            print("  Producto no encontrado. Intente nuevamente.")
+            continue
+        try:
+            cantidad = int(input("  Cantidad: "))
+            if cantidad <= 0:
+                print("  La cantidad debe ser mayor que cero.")
+                continue
+        except ValueError:
+            print("  Ingrese un numero entero valido.")
+            continue
+        pedidos.append((producto, cantidad))
+        print(f"  Agregado: {producto[0]} x {cantidad}")
+    return pedidos
+
+def mostrar_pedido(pedidos):
+    if not pedidos:
+        print("No se realizo ningun pedido.")
+        return
+    print("\n===== RESUMEN DEL PEDIDO =====")
+    total_comida_rapida = 0
+    total_otras = 0
+    lineas = []
+    for producto, cantidad in pedidos:
+        nombre, categoria, precio = producto
+        subtotal = precio * cantidad
+        lineas.append((nombre, categoria, precio, cantidad, subtotal))
+        if categoria == CATEGORIA_DESCUENTO:
+            total_comida_rapida += subtotal
+        else:
+            total_otras += subtotal
+    aplica_descuento = total_comida_rapida > UMBRAL_DESCUENTO
+    descuento_valor = total_comida_rapida * PORCENTAJE_DESCUENTO if aplica_descuento else 0
+    for nombre, categoria, precio, cantidad, subtotal in lineas:
+        print(f"  {nombre:<20} x{cantidad} | ${precio:>10,.0f} c/u | Subtotal: ${subtotal:>12,.0f}  [{categoria}]")
+    print("-" * 65)
+    print(f"Subtotal Comida Rapida : ${total_comida_rapida:>12,.0f}")
+    if aplica_descuento:
+        print(f"  Descuento 15% : -${descuento_valor:>11,.0f}  (supera ${UMBRAL_DESCUENTO:,.0f})")
+    else:
+        print(f"  (Sin descuento -- no supera ${UMBRAL_DESCUENTO:,.0f} en Comida Rapida)")
+    print(f"Subtotal Otras : ${total_otras:>12,.0f}")
+    print("=" * 65)
+    print(f"TOTAL A PAGAR : ${(total_comida_rapida - descuento_valor + total_otras):>12,.0f}")
+def main():
+    mostrar_menu(menu)
+    print("Realice su pedido:")
+    pedidos = solicitar_pedido(menu)
+    mostrar_pedido(pedidos)
+if __name__ == "__main__":
+    main()
